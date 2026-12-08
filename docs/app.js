@@ -4,6 +4,9 @@ const browser = document.querySelector("#browser");
 const language = document.querySelector("#language");
 const picker = document.querySelector("#browser-picker");
 const commands = document.querySelectorAll("code[data-action]");
+const online = document.querySelector("#quick-cmd").textContent;
+const templateArgs = "-Action CurrentProfile -Browser Edge";
+const profilePrompt = " -ProfileDirectory (Read-Host 'Profile folder from Profile Path, e.g. Default or Profile 2')";
 const copyButtons = document.querySelectorAll("button[data-copy]");
 const status = document.querySelector("#copy-status");
 const addresses = Object.freeze({
@@ -15,6 +18,7 @@ const addresses = Object.freeze({
 const actions = new Set(["CurrentProfile", "Session", "Doctor", "Install", "Launch", "Revert"]);
 const extras = new Set(["-WhatIf", "-SoftwareRendering", '-ProfileDirectory "Profile 2"']);
 let currentCopy = TRANSLATIONS.en;
+const buttonCopy = button => currentCopy[button.dataset.copyText] || currentCopy.copy;
 
 function updateCommands() {
   const selected = Object.hasOwn(addresses, browser.value) ? browser.value : "Edge";
@@ -22,8 +26,8 @@ function updateCommands() {
   for (const node of commands) {
     const { action, extra } = node.dataset;
     if (!actions.has(action) || (firefox && node.hasAttribute("data-chromium-only"))) continue;
-    const suffix = extras.has(extra) ? " " + extra : "";
-    node.textContent = "powershell -NoProfile -File .\\antiagent.ps1 -Action " + action + " -Browser " + selected + suffix;
+    const suffix = node.hasAttribute("data-profile-prompt") ? profilePrompt : extras.has(extra) ? " " + extra : "";
+    node.textContent = online.replace(templateArgs, "-Action " + action + " -Browser " + selected + suffix);
   }
   const [extensions, settings] = addresses[selected];
   document.querySelector("#ext-address").textContent = extensions;
@@ -48,8 +52,8 @@ function setLanguage(locale, syncUrl = false) {
   }
   for (const button of copyButtons) {
     window.clearTimeout(button.feedbackTimer);
-    button.textContent = currentCopy.copy;
-    button.setAttribute("aria-label", currentCopy.copyAria + " " + currentCopy[button.dataset.copyLabel]);
+    button.textContent = buttonCopy(button);
+    button.setAttribute("aria-label", button.dataset.copyText ? buttonCopy(button) : currentCopy.copyAria + " " + currentCopy[button.dataset.copyLabel]);
   }
   status.textContent = "";
   if (syncUrl && /^https?:$/.test(location.protocol)) {
@@ -68,6 +72,8 @@ async function copyCommand(button) {
     button.textContent = currentCopy.copied;
     status.textContent = currentCopy.copiedStatus;
   } catch {
+    const disclosure = command.closest("details");
+    if (disclosure) disclosure.open = true;
     const range = document.createRange();
     range.selectNodeContents(command);
     const selection = window.getSelection();
@@ -79,7 +85,7 @@ async function copyCommand(button) {
     status.textContent = currentCopy.selectedStatus;
   }
   window.clearTimeout(button.feedbackTimer);
-  button.feedbackTimer = window.setTimeout(() => { button.textContent = currentCopy.copy; }, 2200);
+  button.feedbackTimer = window.setTimeout(() => { button.textContent = buttonCopy(button); }, 2200);
 }
 
 setLanguage(new URLSearchParams(location.search).get("lang"));

@@ -124,3 +124,23 @@ thead th { background: #e8f1e3; font-weight: 750; color: #314936; }
   .locale select { min-width: 94px; }
   .mast .brand { font-size: .92rem; }
 }
+
+/* Online quickstart: the first visible action, not a setup tutorial. */
+.run-panel{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(1.4rem,4.3vw,4.6rem);align-items:center;padding:clamp(2.1rem,6.2vw,5.8rem) 0 clamp(2.4rem,5.4vw,5rem)}
+.run-intro h1{font-size:clamp(2.45rem,5.3vw,5rem);line-height:1.02;letter-spacing:-.055em;margin:.52rem 0 .9rem;text-wrap:balance}
+.run-intro>p:not(.eyebrow){max-width:35rem;margin:.55rem 0;font-size:clamp(.93rem,1.6vw,1.1rem);line-height:1.55}
+.run-intro .run-promise{font-weight:700}
+.run-card{min-width:0;color:#f4f4ec;background:#182d24;border:1px solid #264335;border-radius:14px;padding:clamp(.95rem,2.2vw,1.68rem);box-shadow:0 9px 24px #182d2426}
+.run-options{display:flex;gap:1rem;align-items:flex-start;justify-content:space-between}
+.run-options h2{font-size:clamp(1.05rem,2vw,1.42rem);margin:0 0 .34rem;letter-spacing:-.02em;line-height:1.26;color:#f4f4ec}
+.run-options p,.run-details p{font-size:.88rem;line-height:1.45;color:#d1dfd5;margin:.28rem 0 .7rem}
+.run-options .picker{min-width:8.8rem}
+.run-options .picker label{color:#d6e3da}
+.run-copy:not([hidden]){display:block;width:100%;background:#dcecc4;color:#173124;border:0;border-radius:7px;font:inherit;font-weight:800;padding:.9rem .95rem;min-height:46px;margin:.65rem 0 .82rem}
+.run-copy:hover{background:#eef5df}.run-copy:focus-visible,.run-next:focus-visible,.run-details summary:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.run-details summary,.run-next{color:#dcecc4;font-size:.86rem;cursor:pointer;text-underline-offset:.18em}
+.run-details pre{max-height:12rem;overflow:auto;margin:.5rem 0 .64rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.run-next{display:inline-block;margin-top:.68rem}
+.commands pre{max-width:100%;overflow-x:auto}
+@media(max-width:780px){.run-panel{grid-template-columns:minmax(0,1fr);gap:1.05rem;padding:1.3rem 0 1.8rem}.run-intro h1{margin:.4rem 0 .58rem}.run-intro>p:not(.eyebrow){margin:.35rem 0}.run-options .picker{min-width:7.2rem}.run-options{gap:.65rem}.run-options .picker select{min-width:0;max-width:8rem;width:100%}}
+@media(max-width:365px){.run-options{flex-wrap:wrap}.run-copy:not([hidden]){margin-top:.75rem}}

@@ -2,6 +2,17 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Trang hướng dẫn](https://dankezo.github.io/antiagentworkercrash/)
 
+## Chạy ngay: copy một dòng
+
+> [!TIP]
+> **Copy lệnh → dán vào Windows PowerShell → Enter.** Không cần Git hay quyền admin. Lệnh chỉ in hướng dẫn kiểm tra hồ sơ Edge đang dùng, không đổi cài đặt.
+
+```powershell
+& { $p = Join-Path ([IO.Path]::GetTempPath()) ('aawc-'+[guid]::NewGuid().ToString('N')+'.ps1'); try { Invoke-WebRequest 'https://raw.githubusercontent.com/dankezo/antiagentworkercrash/29864367fdbc1efc204f1835e3237dc5cebc6267/antiagent.ps1' -UseBasicParsing -MaximumRedirection 0 -TimeoutSec 30 -OutFile $p -ErrorAction Stop; if ((Get-FileHash -LiteralPath $p -Algorithm SHA256 -ErrorAction Stop).Hash -ne 'E295C2E1258DBEA66EC09E5AFFD1F5641D697205D55D56B1561ED7F5F5E21CC3') { throw 'Download checksum mismatch; nothing was run.' }; & $p -Action CurrentProfile -Browser Edge } finally { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p } } }
+```
+
+Dùng [trang chọn trình duyệt và lệnh](https://dankezo.github.io/antiagentworkercrash/?lang=vi#run) nếu cần Chrome, Firefox, Brave hoặc các tuỳ chọn mở một phiên, cài và hoàn tác.
+
 Công cụ hỗ trợ chẩn đoán trên Windows, không phải bản vá lỗi trình duyệt. Không cần tạo hồ sơ mới cho các cách dưới đây.
 
 1. **Ngay trong cửa sổ đang dùng:** Dùng lệnh `CurrentProfile` để xem địa chỉ trang cài đặt và tiện ích. Nếu nghi một tiện ích thông thường gây lỗi, tạm tắt đúng tiện ích đó, thử lại rồi bật lại. Đừng tắt tiện ích bảo mật hoặc do tổ chức quản lý. Công cụ không thể áp cờ khởi động vào tiến trình đang chạy.

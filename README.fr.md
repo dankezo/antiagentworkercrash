@@ -2,6 +2,17 @@
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Guide interactif](https://dankezo.github.io/antiagentworkercrash/)
 
+## Démarrage : une commande à copier
+
+> [!TIP]
+> **Copiez la commande → collez-la dans Windows PowerShell → appuyez sur Entrée.** Ni Git ni droits admin. La commande affiche les vérifications pour le profil Edge actuel, sans le modifier.
+
+```powershell
+& { $p = Join-Path ([IO.Path]::GetTempPath()) ('aawc-'+[guid]::NewGuid().ToString('N')+'.ps1'); try { Invoke-WebRequest 'https://raw.githubusercontent.com/dankezo/antiagentworkercrash/29864367fdbc1efc204f1835e3237dc5cebc6267/antiagent.ps1' -UseBasicParsing -MaximumRedirection 0 -TimeoutSec 30 -OutFile $p -ErrorAction Stop; if ((Get-FileHash -LiteralPath $p -Algorithm SHA256 -ErrorAction Stop).Hash -ne 'E295C2E1258DBEA66EC09E5AFFD1F5641D697205D55D56B1561ED7F5F5E21CC3') { throw 'Download checksum mismatch; nothing was run.' }; & $p -Action CurrentProfile -Browser Edge } finally { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p } } }
+```
+
+Utilisez le [sélecteur de commandes](https://dankezo.github.io/antiagentworkercrash/?lang=fr#run) pour un autre navigateur ou pour lancer, installer ou annuler.
+
 Outil de diagnostic pour Windows, pas un correctif du navigateur. Les options suivantes conservent votre profil existant.
 
 1. **Dans la fenêtre ouverte :** `CurrentProfile` affiche les adresses des pages de réglage et des extensions. Si une extension ordinaire vous semble en cause, désactivez uniquement celle-ci, réessayez, puis réactivez-la. Ne désactivez pas une extension de sécurité ou gérée par votre organisation. Un paramètre de démarrage ne s’applique pas à un processus déjà ouvert.

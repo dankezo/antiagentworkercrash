@@ -8,30 +8,24 @@ English · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · 
 
 Use the current browser profile for a quick check, or use a dedicated profile for comparison. The script does not write browser policies. This is a troubleshooting tool, **not** a browser patch, a security sandbox, or a guarantee that a crash will stop.
 
-## Keep your existing profile
+## Quick start: copy one line
 
-You do not need a new profile just to troubleshoot. These modes keep the browser's saved tabs, accounts and data where they were. Save work before closing or relaunching.
-
-| When | What to do |
-|:--|:--|
-| **While the browser is open** | Run `CurrentProfile` for your browser, or copy the relevant address from the docs page. If one ordinary extension looks responsible, temporarily disable just that extension in the intended window, retry, then restore it. Never disable security or managed extensions. There is no way to inject a startup switch into an already-running browser process. |
-| **One launch, same profile** | In Edge/Chrome/Brave, open the browser's version page first (`edge://version`, `chrome://version`, or `brave://version`). Use the last component of **Profile Path**, not the display name. Exit the browser normally, then run `Session` with that name. No new profile or persistent setting; rerun only if needed later. |
-| **Keep the change across restarts** | In the browser's own settings, record the original graphics acceleration setting. Turn it off, then relaunch normally once. It stays off for later launches without running any script (and can affect multiple Chromium profiles). Restore the original setting and restart to undo. Do not override a managed setting. This is a workaround for GPU-related crashes, not a general crash fix. |
+> [!TIP]
+> **Copy this → paste into Windows PowerShell → press Enter.** No Git or admin rights needed. The command prints first checks for your existing Microsoft Edge profile; it does not change it.
 
 ```powershell
-# Show settings and extensions addresses without making changes
-powershell -NoProfile -File .\antiagent.ps1 -Action CurrentProfile -Browser Edge
-
-# Preview the same-profile launch; use the profile name from the version page
-powershell -NoProfile -File .\antiagent.ps1 -Action Session -Browser Edge -ProfileDirectory "Profile 2" -WhatIf
-
-# Once Edge is fully closed, run the same command without -WhatIf
-powershell -NoProfile -File .\antiagent.ps1 -Action Session -Browser Edge -ProfileDirectory "Profile 2"
+& { $p = Join-Path ([IO.Path]::GetTempPath()) ('aawc-'+[guid]::NewGuid().ToString('N')+'.ps1'); try { Invoke-WebRequest 'https://raw.githubusercontent.com/dankezo/antiagentworkercrash/29864367fdbc1efc204f1835e3237dc5cebc6267/antiagent.ps1' -UseBasicParsing -MaximumRedirection 0 -TimeoutSec 30 -OutFile $p -ErrorAction Stop; if ((Get-FileHash -LiteralPath $p -Algorithm SHA256 -ErrorAction Stop).Hash -ne 'E295C2E1258DBEA66EC09E5AFFD1F5641D697205D55D56B1561ED7F5F5E21CC3') { throw 'Download checksum mismatch; nothing was run.' }; & $p -Action CurrentProfile -Browser Edge } finally { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p } } }
 ```
 
-`Session` is only for Edge, Chrome and Brave using standard profile locations. It refuses a missing profile, an active browser process, or a managed user-data directory. It does not force-close the browser. It does not restore tabs itself; normal browser startup behavior applies. The PowerShell script does not read your profile contents. `CurrentProfile` is available for all four browsers, and Firefox exposes the acceleration setting under Performance after unchecking recommended settings.
+For Chrome, Firefox, Brave, or the optional one-session/install/revert commands, use the [command picker](https://dankezo.github.io/antiagentworkercrash/#run). The line downloads a pinned script, checks SHA-256 and deletes its temporary file. It does not bypass PowerShell policy.
 
-Vendor references: [Edge](https://learn.microsoft.com/en-us/troubleshoot/microsoft-edge/performance/edge-crashes-fails-to-launch) · [Chrome](https://support.google.com/chrome/answer/142063) · [Firefox](https://support.mozilla.org/en-US/kb/performance-settings).
+## Keep your existing profile
+
+- **While it’s open:** start with the command above. If a non-security extension looks responsible, temporarily turn off only that extension and restore it after testing. No live patch or restart is attempted.
+- **One launch, same profile:** use the **One launch** command on the [guide](https://dankezo.github.io/antiagentworkercrash/#current). Save your work and exit Edge, Chrome or Brave normally first. When prompted, enter the last folder in **Profile Path** on the browser’s version page, e.g. Default or Profile 2. Firefox does not support this command.
+- **Keep a setting across restarts:** use the browser’s own graphics acceleration setting. Note its original state, turn it off, then relaunch once. Restore the original value and relaunch to revert. This helps diagnose graphics-related crashes, not all crashes. Do not override a managed setting.
+
+[Edge reference](https://learn.microsoft.com/en-us/troubleshoot/microsoft-edge/performance/edge-crashes-fails-to-launch) · [Chrome reference](https://support.google.com/chrome/answer/142063) · [Firefox reference](https://support.mozilla.org/en-US/kb/performance-settings).
 
 ## Optional isolated profile · Install · Launch · Revert
 
