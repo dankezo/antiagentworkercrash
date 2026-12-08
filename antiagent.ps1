@@ -1,11 +1,13 @@
 #Requires -Version 5.1
 [CmdletBinding(SupportsShouldProcess, ConfirmImpact='Medium')]
 param(
-    [ValidateSet('Doctor','Install','Launch','Revert')]
+    [ValidateSet('Doctor','Install','Launch','Revert','CurrentProfile','Session')]
     [string]$Action = 'Doctor',
     [ValidateSet('Edge','Chrome','Firefox','Brave')]
     [string]$Browser = 'Edge',
-    [switch]$SoftwareRendering
+    [switch]$SoftwareRendering,
+    [ValidatePattern('^(Default|Profile [1-9][0-9]*)$')]
+    [string]$ProfileDirectory
 )
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
@@ -16,8 +18,33 @@ $Browser = @('Edge','Chrome','Firefox','Brave') | Where-Object { $_ -eq $Browser
 if ($SoftwareRendering -and ($Browser -eq 'Firefox' -or $Action -notin @('Install','Launch'))) {
     throw '-SoftwareRendering is available for Install or Launch on Edge, Chrome and Brave only.'
 }
-if ($env:SESSIONNAME -eq 'Services' -and $Action -eq 'Launch') {
-    throw 'Launch from an interactive user session.'
+if ($env:SESSIONNAME -eq 'Services' -and $Action -in @('Launch','Session')) {
+    throw 'Launch or Session must run in an interactive user session.'
+}
+
+if ($Action -ne 'Session' -and $PSBoundParameters.ContainsKey('ProfileDirectory')) {
+    throw '-ProfileDirectory is only for Session.'
+}
+if ($Action -eq 'Session' -and (-not $ProfileDirectory -or $Browser -eq 'Firefox')) {
+    throw 'Session requires an explicit existing -ProfileDirectory on Edge, Chrome or Brave. Use CurrentProfile for Firefox.'
+}
+
+if ($Action -eq 'CurrentProfile') {
+    $settings = @{ Edge = 'edge://settings/system'; Chrome = 'chrome://settings/system'; Brave = 'brave://settings/system'; Firefox = 'about:preferences#general' }[$Browser]
+    $extensions = @{ Edge = 'edge://extensions'; Chrome = 'chrome://extensions'; Brave = 'brave://extensions'; Firefox = 'about:addons' }[$Browser]
+    [pscustomobject][ordered]@{
+        Browser = $Browser
+        ExtensionsAddress = $extensions
+        InThisWindow = 'Paste ExtensionsAddress in the intended window. If an ordinary, non-security extension is suspected, temporarily disable only that extension, retry once, then restore it. Do not turn off security or managed extensions.'
+        SettingsAddress = $settings
+        KeepForFutureSessions = if ($Browser -eq 'Firefox') {
+            'Under Performance, turn off recommended settings to expose the hardware acceleration toggle. Record the original values, turn off acceleration and restart normally. Restore the original values and restart to revert.'
+        } else {
+            'In SettingsAddress, record the original graphics acceleration setting. Turn it off and relaunch normally once. The browser saves the preference across restarts and it may affect multiple profiles. Restore the original setting and relaunch to revert.'
+        }
+        Limit = 'Read-only guidance. No hot patch. Graphics changes may not help crashes unrelated to the GPU. If managed, ask the administrator; do not override the policy.'
+    }
+    return
 }
 
 function Get-SafeDirectory([string]$Path) {
@@ -79,15 +106,6 @@ function Ensure-Directory([string]$Path) {
 
 $local = [Environment]::GetFolderPath('LocalApplicationData')
 if (-not $local) { throw 'LocalAppData could not be resolved.' }
-$base = Get-SafeDirectory (Join-Path $local 'AntiAgentWorkerCrash-v1')
-$profiles = Get-SafeDirectory (Join-Path $base 'profiles')
-$key = $Browser.ToLowerInvariant()
-$standardProfile = Join-Path $profiles $key
-$gpuProfile = Join-Path $profiles "$key-software"
-$profile = if ($SoftwareRendering) { $gpuProfile } else { $standardProfile }
-$launchers = Get-SafeDirectory (Join-Path $base 'launchers')
-$linkPath = Join-Path $launchers "AntiAgentWorkerCrash - $Browser.lnk"
-$marker = "AntiAgentWorkerCrash/v1/$Browser/6AB2D1C4"
 $candidates = @(Get-ExecutableCandidates $Browser)
 $exe = $null
 foreach ($candidate in $candidates) {
@@ -97,6 +115,46 @@ foreach ($candidate in $candidates) {
         break
     }
 }
+
+
+if ($Action -eq 'Session') {
+    if (-not $exe) { throw "$Browser not found in standard install locations." }
+    $config = @{
+        Edge = @('Microsoft\Edge\User Data','Microsoft\Edge','msedge')
+        Chrome = @('Google\Chrome\User Data','Google\Chrome','chrome')
+        Brave = @('BraveSoftware\Brave-Browser\User Data','BraveSoftware\Brave','brave')
+    }[$Browser]
+    foreach ($hive in 'HKCU','HKLM') {
+        $policyPath = "$($hive):\SOFTWARE\Policies\$($config[1])"
+        $policy = Get-ItemProperty -LiteralPath $policyPath -Name UserDataDir -ErrorAction SilentlyContinue
+        if ($policy) { throw 'A managed UserDataDir is configured. Session refuses to select a profile in this case.' }
+    }
+    if ($env:CHROME_USER_DATA_DIR) { throw 'A custom CHROME_USER_DATA_DIR is set. Session supports only the default browser data location.' }
+    $existingRoot = Get-SafeDirectory (Join-Path $local $config[0])
+    $existingProfile = Get-SafeDirectory (Join-Path $existingRoot $ProfileDirectory)
+    $prefs = Get-Item -LiteralPath (Join-Path $existingProfile 'Preferences') -Force -ErrorAction SilentlyContinue
+    if (-not $prefs -or $prefs.PSIsContainer -or ($prefs.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw 'Existing profile not verified. In the intended browser window, open its version page and copy the last component of Profile Path (e.g. Default or Profile 2). No profile was created.'
+    }
+    if (Get-Process -Name $config[2] -ErrorAction SilentlyContinue) {
+        throw "$Browser is still running. Save work and use the browser's Exit menu. Retry when it has closed; this tool never stops a process."
+    }
+    if ($PSCmdlet.ShouldProcess("$Browser / $ProfileDirectory", 'Open existing profile once with graphics acceleration disabled')) {
+        $sessionFlags = '--user-data-dir="{0}" --profile-directory="{1}" --disable-gpu' -f $existingRoot, $ProfileDirectory
+        Start-Process -FilePath $exe.FullName -WorkingDirectory $exe.DirectoryName -ArgumentList $sessionFlags
+    }
+    return
+}
+
+$base = Get-SafeDirectory (Join-Path $local 'AntiAgentWorkerCrash-v1')
+$profiles = Get-SafeDirectory (Join-Path $base 'profiles')
+$key = $Browser.ToLowerInvariant()
+$standardProfile = Join-Path $profiles $key
+$gpuProfile = Join-Path $profiles "$key-software"
+$profile = if ($SoftwareRendering) { $gpuProfile } else { $standardProfile }
+$launchers = Get-SafeDirectory (Join-Path $base 'launchers')
+$linkPath = Join-Path $launchers "AntiAgentWorkerCrash - $Browser.lnk"
+$marker = "AntiAgentWorkerCrash/v1/$Browser/6AB2D1C4"
 
 if ($Action -eq 'Doctor') {
     [pscustomobject][ordered]@{

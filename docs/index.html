@@ -4,117 +4,112 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="A reversible Windows launcher for troubleshooting browser-agent crashes without changing your everyday browser profile.">
-  <title>AntiAgentWorkerCrash | Browser recovery, isolated</title>
+  <meta name="description" content="Reversible browser crash troubleshooting for the Windows profile you already use, with an optional isolated launcher.">
+  <title>AntiAgentWorkerCrash | Browser recovery for Windows</title>
   <link rel="stylesheet" href="style.css">
+  <script src="translations.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#quickstart">Skip to commands</a>
+  <a class="skip" href="#current"><span data-text="skip">Skip to recovery steps</span></a>
   <header class="mast wrap">
     <a class="brand" href="#top"><span class="brand-icon" aria-hidden="true">&gt;_</span><span>AntiAgentWorkerCrash</span></a>
-    <nav aria-label="Main navigation"><a href="#quickstart">Commands</a><a href="#browsers">Browsers</a><a class="source" href="https://github.com/dankezo/antiagentworkercrash">Source <span aria-hidden="true">↗</span></a></nav>
+    <nav><a href="#current"><span data-text="navCurrent">Current profile</span></a><a href="#quickstart"><span data-text="navCommands">Commands</span></a><a href="#browsers"><span data-text="navBrowsers">Browsers</span></a><a class="source" href="https://github.com/dankezo/antiagentworkercrash"><span data-text="source">Source</span> <span aria-hidden="true">↗</span></a></nav>
+    <div class="locale" id="language-picker" hidden><label class="sr-only" for="language"><span data-text="language">Page language</span></label>
+      <select id="language"><option value="vi" lang="vi">Tiếng Việt</option><option value="zh-CN" lang="zh-CN">简体中文</option><option value="en" lang="en" selected>English</option><option value="fr" lang="fr">Français</option><option value="ru" lang="ru">Русский</option></select>
+    </div>
   </header>
   <main id="top" class="wrap">
     <section class="hero" aria-labelledby="hero-title">
-      <div>
-        <p class="eyebrow"><span class="signal" aria-hidden="true"></span> WINDOWS / BROWSER RECOVERY</p>
-        <h1 id="hero-title">A clean browser.<br><em>A clean rollback.</em></h1>
-        <p class="lede">Troubleshoot browser-agent crashes in a separate local profile. Keep your everyday browser, shortcuts and security settings as they are.</p>
-        <a class="hero-link" href="#quickstart">Get the commands <span aria-hidden="true">↓</span></a>
+      <div class="hero-main">
+        <p class="eyebrow"><span class="signal" aria-hidden="true"></span> <span data-text="heroTag">WINDOWS / BROWSER RECOVERY</span> <span class="version">v1.1.0</span></p>
+        <h1 id="hero-title"><span data-text="hero1">Keep your profile.</span><br><em><span data-text="hero2">Change one thing.</span></em></h1>
+        <p class="lede" data-text="heroDesc">Troubleshoot browser-agent crashes without replacing your usual browser profile. Start with reversible checks, then try isolation only if you need it.</p>
+        <a class="hero-link" href="#current"><span data-text="heroCta">Start with your profile</span> <span aria-hidden="true">↓</span></a>
       </div>
-      <aside class="schematic" aria-label="Launcher behavior">
-        <p class="schematic-label">HOW IT WORKS <span>01 / 03</span></p>
+      <aside class="schematic">
+        <p class="schematic-label"><span data-text="diagram">RECOVERY ORDER</span> <span aria-hidden="true">01 / 03</span></p>
         <ol>
-          <li><span class="node">01</span><div><strong>Find your browser</strong><small>Inspect the installation first</small></div></li>
-          <li><span class="node">02</span><div><strong>Launch in isolation</strong><small>Use a separate profile for the agent</small></div></li>
-          <li><span class="node">03</span><div><strong>Revert when done</strong><small>Remove the launcher, keep profile data</small></div></li>
+          <li><span class="node" aria-hidden="true">01</span><div><strong data-text="diagram1">Use your current profile</strong><small data-text="diagram1d">Try a targeted extension check</small></div></li>
+          <li><span class="node" aria-hidden="true">02</span><div><strong data-text="diagram2">Test graphics separately</strong><small data-text="diagram2d">Use a native setting or one launch</small></div></li>
+          <li><span class="node" aria-hidden="true">03</span><div><strong data-text="diagram3">Isolate if needed</strong><small data-text="diagram3d">Create a separate troubleshooting launcher</small></div></li>
         </ol>
       </aside>
     </section>
-
-    <section id="quickstart" class="section" aria-labelledby="commands-title">
+    <section id="current" class="section" aria-labelledby="current-title">
       <div class="section-title">
-        <div><p class="eyebrow">01 / QUICK START</p><h2 id="commands-title">Copy, paste, run.</h2></div>
+        <div><p class="eyebrow" data-text="currentTag">01 / KEEP YOUR PROFILE</p><h2 id="current-title" data-text="currentTitle">Start where it crashes.</h2></div>
         <div class="picker" id="browser-picker" hidden>
-          <label for="browser">Generate commands for</label>
-          <select id="browser">
-            <option value="Edge">Microsoft Edge</option>
-            <option value="Chrome">Google Chrome</option>
-            <option value="Firefox">Mozilla Firefox</option>
-            <option value="Brave">Brave</option>
-          </select>
+          <label for="browser"><span data-text="browserLabel">Browser</span></label>
+          <select id="browser"><option value="Edge">Microsoft Edge</option><option value="Chrome">Google Chrome</option><option value="Firefox">Mozilla Firefox</option><option value="Brave">Brave</option></select>
         </div>
       </div>
-      <p class="intro">Run in Windows PowerShell. No administration required for the launcher. Git is only needed for the clone step.</p>
-      <noscript><p class="note">These examples use Edge. Replace <code>-Browser Edge</code> with <code>-Browser Chrome</code>, <code>-Browser Firefox</code> or <code>-Browser Brave</code> as needed.</p></noscript>
+      <p class="intro" data-text="currentIntro">These steps keep your existing profile. The CurrentProfile command prints guidance only. It does not open, close, or change your browser.</p>
+      <div class="native-steps">
+        <article class="native-step">
+          <h3 data-text="checkTitle">Check the current window</h3><p data-text="check">Open the extensions page. Temporarily turn off only a suspected non-security extension, retry the same action, and restore the extension afterward. If the crash returns in a later session, repeat the diagnostic steps as needed.</p>
+          <div class="address"><div><strong><span data-text="addressExtensions">Extensions page</span></strong><code id="ext-address" data-address="extensions">edge://extensions</code></div><button type="button" data-copy="ext-address" data-copy-label="addressExtensions" aria-label="Copy: Extensions page" hidden>Copy</button></div>
+        </article>
+        <article class="native-step">
+          <h3 data-text="graphicsTitle">Try a native graphics setting</h3><p data-text="graphics">Record the original setting. Turn off graphics acceleration in Settings and relaunch the browser normally. In Firefox, under Performance, first clear “Use recommended performance settings.”</p>
+          <div class="address"><div><strong><span data-text="addressSettings">Settings page</span></strong><code id="settings-address" data-address="settings">edge://settings/system</code></div><button type="button" data-copy="settings-address" data-copy-label="addressSettings" aria-label="Copy: Settings page" hidden>Copy</button></div>
+        </article>
+      </div>
+      <p class="native-notice"><span data-text="addressHelp">Paste an address into the browser’s address bar yourself, in the window that uses the intended profile.</span> <span data-text="scopeGraphics">This setting persists across sessions and may affect other profiles in the same Chromium browser installation. To revert it, restore the original setting and relaunch normally. Do not override a managed setting.</span></p>
+      <noscript><p class="note" data-text="noscript">These examples use Edge. Replace -Browser Edge with -Browser Chrome, -Browser Firefox or -Browser Brave as needed. One-shot launch is Chromium only.</p></noscript>
       <div class="commands">
         <article class="command full">
-          <div class="command-head"><span class="index" aria-hidden="true">00</span><h3>Get the source</h3><button type="button" data-copy="clone-cmd" aria-label="Copy source commands" hidden>Copy</button></div>
+          <div class="command-head"><h3 data-text="clone">Get the source</h3><button type="button" data-copy="clone-cmd" data-copy-label="clone" aria-label="Copy: Get the source" hidden>Copy</button></div>
+          <p class="before-code" data-text="cloneIntro">Run commands from the cloned directory in Windows PowerShell. You only need Git for the clone step.</p>
           <pre><code id="clone-cmd">git clone https://github.com/dankezo/antiagentworkercrash.git
 cd antiagentworkercrash</code></pre>
         </article>
-        <article class="command">
-          <div class="command-head"><span class="index" aria-hidden="true">01</span><h3>Install</h3><button type="button" data-copy="install-cmd" aria-label="Copy install command" hidden>Copy</button></div>
-          <pre><code id="install-cmd" data-action="Install">powershell -NoProfile -File .\antiagent.ps1 -Action Install -Browser Edge</code></pre>
-          <p>Create a dedicated launcher. No existing shortcuts are edited.</p>
+        <article class="command full">
+          <div class="command-head"><h3 data-text="guidance">Get read-only guidance</h3><button type="button" data-copy="current-cmd" data-copy-label="guidance" aria-label="Copy: Get read-only guidance" hidden>Copy</button></div>
+          <pre><code id="current-cmd" data-action="CurrentProfile">powershell -NoProfile -File .\antiagent.ps1 -Action CurrentProfile -Browser Edge</code></pre>
         </article>
-        <article class="command">
-          <div class="command-head"><span class="index" aria-hidden="true">02</span><h3>Revert</h3><button type="button" data-copy="revert-cmd" aria-label="Copy revert command" hidden>Copy</button></div>
-          <pre><code id="revert-cmd" data-action="Revert">powershell -NoProfile -File .\antiagent.ps1 -Action Revert -Browser Edge</code></pre>
-          <p>Remove only the tool-owned launcher. The isolated profile stays on disk.</p>
+        <article class="command full">
+          <div class="command-head"><h3 data-text="sessionTitle">One launch, same profile</h3></div>
+          <p id="session-intro" class="before-code" data-text="session">On Edge, Chrome or Brave, fully exit that browser normally first. Replace “Profile 2” with your existing profile directory name, for example “Default” if applicable. This launch disables GPU acceleration for one browser process without changing native settings or creating a profile. Repeat only if needed.</p>
+          <p id="session-unavailable" class="note" hidden data-text="sessionNone">The Session command is not available for Firefox. Use the native graphics setting above.</p>
+          <div class="variant-row" id="session-row"><pre><code id="session-cmd" data-action="Session" data-extra="-ProfileDirectory &quot;Profile 2&quot;" data-chromium-only>powershell -NoProfile -File .\antiagent.ps1 -Action Session -Browser Edge -ProfileDirectory &quot;Profile 2&quot;</code></pre><button type="button" data-copy="session-cmd" data-copy-label="sessionTitle" aria-label="Copy: One launch, same profile" hidden>Copy</button></div>
         </article>
+      </div>
+    </section>
+    <section id="quickstart" class="section isolation" aria-labelledby="commands-title">
+      <p class="eyebrow" data-text="commandsTag">02 / OPTIONAL ISOLATION</p>
+      <h2 id="commands-title" data-text="commandsTitle">Try a separate profile.</h2>
+      <p class="intro" data-text="commandsIntro">If the same-profile checks are not enough, use an isolated launcher. It does not touch your existing shortcuts or browser policies.</p>
+      <div class="commands">
+        <article class="command"><div class="command-head"><span class="index" aria-hidden="true">01</span><h3 data-text="install">Install</h3><button type="button" data-copy="install-cmd" data-copy-label="install" aria-label="Copy: Install" hidden>Copy</button></div><pre><code id="install-cmd" data-action="Install">powershell -NoProfile -File .\antiagent.ps1 -Action Install -Browser Edge</code></pre><p data-text="installNote">Create a dedicated launcher for an isolated profile.</p></article>
+        <article class="command"><div class="command-head"><span class="index" aria-hidden="true">02</span><h3 data-text="revert">Revert</h3><button type="button" data-copy="revert-cmd" data-copy-label="revert" aria-label="Copy: Revert" hidden>Copy</button></div><pre><code id="revert-cmd" data-action="Revert">powershell -NoProfile -File .\antiagent.ps1 -Action Revert -Browser Edge</code></pre><p data-text="revertNote">Remove only the tool-owned launcher. The isolated profile stays on disk.</p></article>
       </div>
       <div class="variants">
-        <details>
-          <summary>Check the browser without installing</summary>
-          <div class="variant-row"><pre><code id="doctor-cmd" data-action="Doctor">powershell -NoProfile -File .\antiagent.ps1 -Action Doctor -Browser Edge</code></pre><button type="button" data-copy="doctor-cmd" aria-label="Copy Doctor command" hidden>Copy</button></div>
-        </details>
-        <details>
-          <summary>Launch an isolated browser directly</summary>
-          <div class="variant-row"><pre><code id="launch-cmd" data-action="Launch">powershell -NoProfile -File .\antiagent.ps1 -Action Launch -Browser Edge</code></pre><button type="button" data-copy="launch-cmd" aria-label="Copy Launch command" hidden>Copy</button></div>
-          <p>Use this to try a separate profile without creating a persistent launcher. The profile itself stays on disk.</p>
-        </details>
-        <details>
-          <summary>Preview an install or revert</summary>
-          <div class="variant-row"><pre><code id="preview-install-cmd" data-action="Install" data-extra="-WhatIf">powershell -NoProfile -File .\antiagent.ps1 -Action Install -Browser Edge -WhatIf</code></pre><button type="button" data-copy="preview-install-cmd" aria-label="Copy preview install command" hidden>Copy</button></div>
-          <div class="variant-row"><pre><code id="preview-revert-cmd" data-action="Revert" data-extra="-WhatIf">powershell -NoProfile -File .\antiagent.ps1 -Action Revert -Browser Edge -WhatIf</code></pre><button type="button" data-copy="preview-revert-cmd" aria-label="Copy preview revert command" hidden>Copy</button></div>
-        </details>
-        <details>
-          <summary>Opt in to software rendering</summary>
-          <p>Try this only if you suspect a graphics issue. It applies to the isolated launcher session, can make browsing slower, and is available for Edge, Chrome and Brave only.</p>
-          <p class="note" id="software-unavailable" hidden>This option is unavailable for Firefox. See Mozilla’s <a href="https://support.mozilla.org/kb/troubleshoot-firefox-issues-using-safe-mode">Troubleshoot Mode guide</a> instead.</p>
-          <div class="variant-row" id="software-row"><pre><code id="software-cmd" data-action="Launch" data-extra="-SoftwareRendering" data-chromium-only>powershell -NoProfile -File .\antiagent.ps1 -Action Launch -Browser Edge -SoftwareRendering</code></pre><button type="button" data-copy="software-cmd" aria-label="Copy software rendering command" hidden>Copy</button></div>
-        </details>
+        <details><summary data-text="doctor">Check for an installed browser</summary><div class="variant-row"><pre><code id="doctor-cmd" data-action="Doctor">powershell -NoProfile -File .\antiagent.ps1 -Action Doctor -Browser Edge</code></pre><button type="button" data-copy="doctor-cmd" data-copy-label="doctor" aria-label="Copy: Check for an installed browser" hidden>Copy</button></div></details>
+        <details><summary data-text="launch">Launch without installing a launcher</summary><div class="variant-row"><pre><code id="launch-cmd" data-action="Launch">powershell -NoProfile -File .\antiagent.ps1 -Action Launch -Browser Edge</code></pre><button type="button" data-copy="launch-cmd" data-copy-label="launch" aria-label="Copy: Launch without installing a launcher" hidden>Copy</button></div><p data-text="launchNote">Try a separate profile without creating a persistent launcher. The profile itself stays on disk.</p></details>
+        <details><summary data-text="preview">Preview an install or revert</summary><div class="variant-row"><pre><code id="preview-install-cmd" data-action="Install" data-extra="-WhatIf">powershell -NoProfile -File .\antiagent.ps1 -Action Install -Browser Edge -WhatIf</code></pre><button type="button" data-copy="preview-install-cmd" data-copy-label="install" aria-label="Copy: Install" hidden>Copy</button></div><div class="variant-row"><pre><code id="preview-revert-cmd" data-action="Revert" data-extra="-WhatIf">powershell -NoProfile -File .\antiagent.ps1 -Action Revert -Browser Edge -WhatIf</code></pre><button type="button" data-copy="preview-revert-cmd" data-copy-label="revert" aria-label="Copy: Revert" hidden>Copy</button></div></details>
+        <details><summary data-text="software">Opt in to software rendering</summary><p id="software-intro" data-text="softwareNote">Try this only if you suspect a graphics issue. It applies to the isolated browser session and may make browsing slower.</p><p class="note" id="software-unavailable" hidden><span data-text="softwareNone">This option is not available for Firefox. See Mozilla’s</span> <a href="https://support.mozilla.org/en-US/kb/diagnose-firefox-issues-using-troubleshoot-mode"><span data-text="mozilla">Troubleshoot Mode guide</span></a>.</p><div class="variant-row" id="software-row"><pre><code id="software-cmd" data-action="Launch" data-extra="-SoftwareRendering" data-chromium-only>powershell -NoProfile -File .\antiagent.ps1 -Action Launch -Browser Edge -SoftwareRendering</code></pre><button type="button" data-copy="software-cmd" data-copy-label="software" aria-label="Copy: Opt in to software rendering" hidden>Copy</button></div></details>
       </div>
-      <p id="copy-status" role="status" aria-live="polite" class="sr-only"></p>
     </section>
-
+    <p id="copy-status" role="status" aria-live="polite" class="sr-only"></p>
     <section id="browsers" class="section support" aria-labelledby="browsers-title">
-      <div><p class="eyebrow">02 / COVERAGE</p><h2 id="browsers-title">One workflow.<br>Four browsers.</h2></div>
+      <div><p class="eyebrow" data-text="coverageTag">03 / COVERAGE</p><h2 id="browsers-title" data-text="coverageTitle">Browser support</h2></div>
       <div>
         <table>
-          <thead><tr><th scope="col">Browser</th><th scope="col">Windows launcher</th><th scope="col">Software rendering</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Edge</th><td>Available</td><td>Optional</td></tr>
-            <tr><th scope="row">Chrome</th><td>Available</td><td>Optional</td></tr>
-            <tr><th scope="row">Firefox</th><td>Available</td><td>Not provided</td></tr>
-            <tr><th scope="row">Brave</th><td>Available</td><td>Optional</td></tr>
-          </tbody>
+          <thead><tr><th scope="col" data-text="tableBrowser">Browser</th><th scope="col" data-text="tableNative">Native steps</th><th scope="col" data-text="tableIsolation">Isolated launcher</th><th scope="col" data-text="tableSession">One-shot launch</th></tr></thead>
+          <tbody><tr><th scope="row">Edge</th><td data-text="available">Available</td><td data-text="available">Available</td><td data-text="available">Available</td></tr>
+<tr><th scope="row">Chrome</th><td data-text="available">Available</td><td data-text="available">Available</td><td data-text="available">Available</td></tr>
+<tr><th scope="row">Firefox</th><td data-text="available">Available</td><td data-text="available">Available</td><td data-text="unavailable">Not provided</td></tr>
+<tr><th scope="row">Brave</th><td data-text="available">Available</td><td data-text="available">Available</td><td data-text="available">Available</td></tr></tbody>
         </table>
-        <p class="muted">Safari is not covered by the Windows launcher. See <a href="https://support.apple.com/guide/safari/welcome/mac">Apple’s Safari guide</a> on macOS.</p>
+        <p class="muted"><span data-text="safari1">Safari is not covered by this Windows tool. On macOS, see</span> <a href="https://support.apple.com/guide/safari/welcome/mac"><span data-text="safari2">Apple’s Safari guide</span></a>.</p>
       </div>
     </section>
-
     <section class="plain-note" aria-labelledby="scope-title">
-      <div><p class="eyebrow">03 / SCOPE</p><h2 id="scope-title">Isolation, not a patch.</h2></div>
-      <p>This tool does not patch browser binaries or promise to fix every crash. It leaves browser policies, password leak checks, existing profiles and existing shortcuts alone. The separate profile starts without your everyday browser session. Keep your browser updated and reassess if the same crash occurs in both profiles.</p>
-    </section>
-    <section lang="vi" class="mini" aria-labelledby="vi-title">
-      <h2 id="vi-title">Hướng dẫn nhanh</h2>
-      <p>Chọn trình duyệt rồi sao chép lệnh <strong>Install</strong> để tạo lối tắt dùng hồ sơ riêng. Muốn thử mà không tạo lối tắt, dùng <strong>Launch</strong>. Lệnh <strong>Revert</strong> chỉ gỡ lối tắt do công cụ tạo, không xoá dữ liệu. Công cụ không sửa Registry, không đụng hồ sơ đang dùng và không cần quyền admin.</p>
+      <div><p class="eyebrow" data-text="scopeTag">04 / SCOPE</p><h2 id="scope-title" data-text="scopeTitle">Troubleshooting, not a patch.</h2></div>
+      <p data-text="scope">This tool does not patch browser binaries, turn off security controls, or promise a permanent fix. It does not override administrator policies or force-close a browser. Keep your browser updated. If the same crash persists in both profiles, report it to the browser vendor.</p>
     </section>
   </main>
-  <footer class="wrap mast footer"><span>AntiAgentWorkerCrash <small> / MIT</small></span><a href="https://github.com/dankezo/antiagentworkercrash/issues">Report an issue <span aria-hidden="true">↗</span></a></footer>
+  <footer class="wrap mast footer"><span>AntiAgentWorkerCrash <small> / MIT</small></span><a href="https://github.com/dankezo/antiagentworkercrash/issues"><span data-text="report">Report an issue</span> <span aria-hidden="true">↗</span></a></footer>
 </body>
 </html>

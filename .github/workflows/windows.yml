@@ -14,4 +14,7 @@ jobs:
         shell: pwsh
         run: ./tests/test.ps1
       - name: Check page script syntax
-        run: node --check docs/app.js
+        run: |
+          node --check docs/app.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node --check docs/translations.js

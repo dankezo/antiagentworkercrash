@@ -1,27 +1,62 @@
 "use strict";
 
 const browser = document.querySelector("#browser");
+const language = document.querySelector("#language");
 const picker = document.querySelector("#browser-picker");
-const supportedBrowsers = new Set(["Edge", "Chrome", "Firefox", "Brave"]);
-const actions = new Set(["Doctor", "Install", "Launch", "Revert"]);
-const extras = new Set(["-WhatIf", "-SoftwareRendering"]);
 const commands = document.querySelectorAll("code[data-action]");
-const softwareRow = document.querySelector("#software-row");
-const softwareUnavailable = document.querySelector("#software-unavailable");
+const copyButtons = document.querySelectorAll("button[data-copy]");
 const status = document.querySelector("#copy-status");
+const addresses = Object.freeze({
+  Edge: ["edge://extensions", "edge://settings/system"],
+  Chrome: ["chrome://extensions", "chrome://settings/system"],
+  Firefox: ["about:addons", "about:preferences#general"],
+  Brave: ["brave://extensions", "brave://settings/system"]
+});
+const actions = new Set(["CurrentProfile", "Session", "Doctor", "Install", "Launch", "Revert"]);
+const extras = new Set(["-WhatIf", "-SoftwareRendering", '-ProfileDirectory "Profile 2"']);
+let currentCopy = TRANSLATIONS.en;
 
 function updateCommands() {
-  const selected = supportedBrowsers.has(browser.value) ? browser.value : "Edge";
+  const selected = Object.hasOwn(addresses, browser.value) ? browser.value : "Edge";
+  const firefox = selected === "Firefox";
   for (const node of commands) {
     const { action, extra } = node.dataset;
-    if (!actions.has(action)) continue;
-    if (selected === "Firefox" && node.hasAttribute("data-chromium-only")) continue;
+    if (!actions.has(action) || (firefox && node.hasAttribute("data-chromium-only"))) continue;
     const suffix = extras.has(extra) ? " " + extra : "";
-    node.textContent = "powershell -NoProfile -File .\\antiagent.ps1 -Action " +
-      action + " -Browser " + selected + suffix;
+    node.textContent = "powershell -NoProfile -File .\\antiagent.ps1 -Action " + action + " -Browser " + selected + suffix;
   }
-  softwareRow.hidden = selected === "Firefox";
-  softwareUnavailable.hidden = selected !== "Firefox";
+  const [extensions, settings] = addresses[selected];
+  document.querySelector("#ext-address").textContent = extensions;
+  document.querySelector("#settings-address").textContent = settings;
+  for (const id of ["session", "software"]) {
+    document.getElementById(id + "-intro").hidden = firefox;
+    document.getElementById(id + "-row").hidden = firefox;
+    document.getElementById(id + "-unavailable").hidden = !firefox;
+  }
+}
+
+function setLanguage(locale, syncUrl = false) {
+  const selected = Object.hasOwn(TRANSLATIONS, locale) ? locale : "en";
+  currentCopy = TRANSLATIONS[selected];
+  document.documentElement.lang = selected;
+  document.title = currentCopy.title;
+  document.querySelector('meta[name="description"]').content = currentCopy.meta;
+  language.value = selected;
+  for (const node of document.querySelectorAll("[data-text]")) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(currentCopy, key)) node.textContent = currentCopy[key];
+  }
+  for (const button of copyButtons) {
+    window.clearTimeout(button.feedbackTimer);
+    button.textContent = currentCopy.copy;
+    button.setAttribute("aria-label", currentCopy.copyAria + " " + currentCopy[button.dataset.copyLabel]);
+  }
+  status.textContent = "";
+  if (syncUrl && /^https?:$/.test(location.protocol)) {
+    const url = new URL(location.href);
+    url.searchParams.set("lang", selected);
+    history.replaceState(null, "", url);
+  }
 }
 
 async function copyCommand(button) {
@@ -30,8 +65,8 @@ async function copyCommand(button) {
   try {
     if (!navigator.clipboard) throw new Error("Clipboard unavailable");
     await navigator.clipboard.writeText(command.textContent);
-    button.textContent = "Copied";
-    status.textContent = button.getAttribute("aria-label").replace(/^Copy /, "Copied ") + ".";
+    button.textContent = currentCopy.copied;
+    status.textContent = currentCopy.copiedStatus;
   } catch {
     const range = document.createRange();
     range.selectNodeContents(command);
@@ -40,16 +75,19 @@ async function copyCommand(button) {
       selection.removeAllRanges();
       selection.addRange(range);
     }
-    button.textContent = "Selected";
-    status.textContent = "Command selected. Press Control+C to copy.";
+    button.textContent = currentCopy.selected;
+    status.textContent = currentCopy.selectedStatus;
   }
   window.clearTimeout(button.feedbackTimer);
-  button.feedbackTimer = window.setTimeout(() => { button.textContent = "Copy"; }, 2200);
+  button.feedbackTimer = window.setTimeout(() => { button.textContent = currentCopy.copy; }, 2200);
 }
 
+setLanguage(new URLSearchParams(location.search).get("lang"));
 picker.hidden = false;
+document.querySelector("#language-picker").hidden = false;
 browser.addEventListener("change", updateCommands);
-for (const button of document.querySelectorAll("button[data-copy]")) {
+language.addEventListener("change", () => setLanguage(language.value, true));
+for (const button of copyButtons) {
   button.hidden = false;
   button.addEventListener("click", () => copyCommand(button));
 }
